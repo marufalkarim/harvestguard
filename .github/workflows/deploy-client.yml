@@ -1,0 +1,40 @@
+name: Deploy Client to GitHub Pages
+
+on:
+  push:
+    branches: [ 'main', 'master' ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install Dependencies (client)
+        run: |
+          cd client
+          npm ci
+
+      - name: Build Client
+        env:
+          VITE_API_BASE: ${{ secrets.VITE_API_BASE }}
+          VITE_BASE: ${{ secrets.VITE_BASE }}
+        run: |
+          cd client
+          npm run build
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: client/dist
+          keep_files: false
